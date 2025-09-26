@@ -277,30 +277,54 @@ export default function SettingsPage() {
         </div>
 
         {/* Data Management */}
-        <div className="card">
+        <div className="card border-red-100">
           <div className="flex items-center mb-4">
-            <RotateCcw size={20} className="text-gray-600 mr-2" />
-            <h2 className="text-lg font-semibold text-gray-900">Data Management</h2>
+            <div className="p-2 bg-red-50 rounded-lg mr-3">
+              <RotateCcw size={20} className="text-red-600" />
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">Data Management</h2>
+              <p className="text-sm text-gray-500">Manage your app data and settings</p>
+            </div>
           </div>
           
           <div className="space-y-4">
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-              <div className="flex items-start space-x-2">
-                <AlertTriangle size={16} className="text-yellow-600 mt-0.5" />
-                <div className="text-sm text-yellow-800">
-                  <p className="font-medium">Reset All Data</p>
-                  <p>This will permanently delete all your sessions, settings, and progress. This action cannot be undone.</p>
+            {/* Warning Section */}
+            <div className="bg-gradient-to-r from-red-50 to-orange-50 border border-red-200 rounded-xl p-4">
+              <div className="flex items-start space-x-3">
+                <div className="p-2 bg-red-100 rounded-full">
+                  <AlertTriangle size={18} className="text-red-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-red-900 mb-1">Danger Zone</h3>
+                  <p className="text-sm text-red-800 leading-relaxed">
+                    This action will permanently delete all your sessions, settings, and progress data. 
+                    <span className="font-medium"> This cannot be undone.</span>
+                  </p>
                 </div>
               </div>
             </div>
 
-            <button
-              onClick={() => setShowResetConfirm(true)}
-              className="w-full btn-secondary text-red-600 hover:bg-red-50 hover:text-red-700"
-            >
-              <Trash2 size={16} className="mr-2" />
-              Reset All Data
-            </button>
+            {/* Reset Button */}
+            <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="font-medium text-gray-900">Reset All Data</h3>
+                  <p className="text-sm text-gray-600">Clear all your ritual data and start fresh</p>
+                </div>
+                <div className="p-2 bg-red-100 rounded-lg">
+                  <Trash2 size={20} className="text-red-600" />
+                </div>
+              </div>
+              
+              <button
+                onClick={() => setShowResetConfirm(true)}
+                className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] flex items-center justify-center space-x-2"
+              >
+                <Trash2 size={18} />
+                <span>Reset All Data</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -318,30 +342,70 @@ export default function SettingsPage() {
 
       {/* Reset Confirmation Modal */}
       {showResetConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
-            <div className="flex items-center mb-4">
-              <AlertTriangle size={24} className="text-red-600 mr-3" />
-              <h3 className="text-lg font-semibold text-gray-900">Confirm Reset</h3>
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-red-100">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-red-50 to-orange-50 px-6 py-4 border-b border-red-100">
+              <div className="flex items-center">
+                <div className="p-3 bg-red-100 rounded-full mr-4">
+                  <AlertTriangle size={24} className="text-red-600" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900">Confirm Data Reset</h3>
+                  <p className="text-sm text-red-700">This action cannot be undone</p>
+                </div>
+              </div>
             </div>
             
-            <p className="text-gray-600 mb-6">
-              Are you sure you want to reset all data? This will permanently delete all your sessions, settings, and progress. This action cannot be undone.
-            </p>
-            
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowResetConfirm(false)}
-                className="flex-1 btn-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleResetData}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
-              >
-                Reset All Data
-              </button>
+            {/* Content */}
+            <div className="px-6 py-6">
+              <div className="mb-6">
+                <p className="text-gray-700 leading-relaxed mb-4">
+                  You are about to permanently delete <strong>all your data</strong>, including:
+                </p>
+                
+                <div className="bg-red-50 rounded-lg p-4 mb-4">
+                  <ul className="space-y-2 text-sm text-red-800">
+                    <li className="flex items-center">
+                      <div className="w-2 h-2 bg-red-400 rounded-full mr-3"></div>
+                      All session history and progress
+                    </li>
+                    <li className="flex items-center">
+                      <div className="w-2 h-2 bg-red-400 rounded-full mr-3"></div>
+                      Your current and best streaks
+                    </li>
+                    <li className="flex items-center">
+                      <div className="w-2 h-2 bg-red-400 rounded-full mr-3"></div>
+                      App settings and preferences
+                    </li>
+                    <li className="flex items-center">
+                      <div className="w-2 h-2 bg-red-400 rounded-full mr-3"></div>
+                      All anchor journal entries
+                    </li>
+                  </ul>
+                </div>
+                
+                <p className="text-sm text-gray-600 font-medium">
+                  Are you absolutely sure you want to continue?
+                </p>
+              </div>
+              
+              {/* Action Buttons */}
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowResetConfirm(false)}
+                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleResetData}
+                  className="flex-1 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] flex items-center justify-center space-x-2"
+                >
+                  <Trash2 size={18} />
+                  <span>Yes, Reset All Data</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

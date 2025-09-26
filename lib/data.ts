@@ -146,31 +146,59 @@ export async function getSettings(): Promise<Settings> {
 // Metrics Calculation
 export async function calculateMetrics(): Promise<Metrics> {
   const sessions = await getAllSessions();
-  const today = new Date().toISOString().split('T')[0];
+  
+  // Get today's date in Africa/Lagos timezone (same as session storage)
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
   
   // Sort sessions by date (newest first)
   const sortedSessions = sessions.sort((a, b) => b.dateISO.localeCompare(a.dateISO));
   
+  if (sortedSessions.length === 0) {
+    return {
+      currentStreak: 0,
+      bestStreak: 0,
+      adherence7: 0,
+      adherence30: 0,
+      avgDurationSec: 0,
+      avgPlankSec: 0,
+    };
+  }
+  
   // Calculate streaks
   let currentStreak = 0;
   let bestStreak = 0;
-  let tempStreak = 0;
   
+  // Check if today has a session
   const todaySession = sessions.find(s => s.dateISO === today);
+  
   if (todaySession) {
+    // Calculate current streak starting from today
     currentStreak = 1;
-    tempStreak = 1;
+    let checkDate = new Date(today + 'T00:00:00');
+    
+    for (let i = 1; i < sortedSessions.length; i++) {
+      checkDate.setDate(checkDate.getDate() - 1);
+      const checkDateStr = checkDate.toISOString().split('T')[0];
+      
+      if (sessions.find(s => s.dateISO === checkDateStr)) {
+        currentStreak++;
+      } else {
+        break; // Streak broken
+      }
+    }
   }
   
-  // Calculate current streak
+  // Calculate best streak by finding the longest consecutive sequence
+  let tempStreak = 1;
+  bestStreak = 1;
+  
   for (let i = 0; i < sortedSessions.length - 1; i++) {
-    const current = new Date(sortedSessions[i].dateISO);
-    const next = new Date(sortedSessions[i + 1].dateISO);
-    const diffDays = Math.floor((current.getTime() - next.getTime()) / (1000 * 60 * 60 * 24));
+    const currentDate = new Date(sortedSessions[i].dateISO + 'T00:00:00');
+    const nextDate = new Date(sortedSessions[i + 1].dateISO + 'T00:00:00');
+    const diffDays = Math.floor((currentDate.getTime() - nextDate.getTime()) / (1000 * 60 * 60 * 24));
     
     if (diffDays === 1) {
       tempStreak++;
-      if (i === 0) currentStreak = tempStreak;
     } else {
       bestStreak = Math.max(bestStreak, tempStreak);
       tempStreak = 1;
@@ -179,13 +207,17 @@ export async function calculateMetrics(): Promise<Metrics> {
   
   bestStreak = Math.max(bestStreak, tempStreak);
   
-  // Calculate adherence
+  // Calculate adherence using Africa/Lagos timezone
   const now = new Date();
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   
-  const sessions7Days = sessions.filter(s => new Date(s.dateISO) >= sevenDaysAgo);
-  const sessions30Days = sessions.filter(s => new Date(s.dateISO) >= thirtyDaysAgo);
+  // Convert to date strings in Africa/Lagos timezone for comparison
+  const sevenDaysAgoStr = sevenDaysAgo.toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+  const thirtyDaysAgoStr = thirtyDaysAgo.toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+  
+  const sessions7Days = sessions.filter(s => s.dateISO >= sevenDaysAgoStr);
+  const sessions30Days = sessions.filter(s => s.dateISO >= thirtyDaysAgoStr);
   
   const adherence7 = sessions7Days.length > 0 ? (sessions7Days.length / 7) * 100 : 0;
   const adherence30 = sessions30Days.length > 0 ? (sessions30Days.length / 30) * 100 : 0;
